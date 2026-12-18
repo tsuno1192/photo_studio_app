@@ -9,6 +9,8 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use App\Enums\UserRole;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable(['name', 'email', 'password'])]
 #[Hidden(['password', 'remember_token'])]
@@ -27,6 +29,23 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'role' => UserRole::class,
         ];
+    }
+
+    // リレーション追加
+    public function shootingPlans(): HasMany
+    {
+        return $this->hasMany(ShootingPlan::class, 'photographer_id');
+    }
+
+    public function photographerBookings(): HasMany
+    {
+        return $this->hasMany(Booking::class, 'photographer_id');
+    }
+
+    public function clientBookings(): HasMany
+    {
+        return $this->hasMany(Booking::class, 'client_id');
     }
 }
