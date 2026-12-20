@@ -4,6 +4,10 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\BookingController;
 use App\Http\Controllers\ShootingPlanController;
 use App\Http\Controllers\Studio\ShootingPlanController as StudioShootingPlanController;
+use App\Http\Controllers\GalleryController;
+use App\Http\Controllers\GalleryPhotoController;
+use App\Http\Controllers\Studio\GalleryController as StudioGalleryController;
+use App\Http\Controllers\Studio\GalleryPhotoController as StudioGalleryPhotoController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -33,5 +37,26 @@ Route::middleware(['auth'])->prefix('studio')->name('studio.')->group(function (
     Route::patch('plans/{plan}/toggle-active', [StudioShootingPlanController::class, 'toggleActive'])
         ->name('plans.toggle-active');
 });
+
+Route::middleware(['auth'])->group(function () {
+    Route::get('galleries', [GalleryController::class, 'index'])->name('galleries.index');
+    Route::get('galleries/{gallery}', [GalleryController::class, 'show'])->name('galleries.show');
+    Route::get('galleries/{gallery}/photos/{photo}/download', [GalleryPhotoController::class, 'download'])
+        ->name('galleries.photos.download');
+
+    Route::prefix('studio')->name('studio.')->group(function () {
+        Route::post('bookings/{booking}/gallery', [StudioGalleryController::class, 'store'])
+            ->name('bookings.gallery.store');
+        Route::get('galleries/{gallery}', [StudioGalleryController::class, 'show'])
+            ->name('galleries.show');
+        Route::post('galleries/{gallery}/photos', [StudioGalleryPhotoController::class, 'store'])
+            ->name('galleries.photos.store');
+        Route::patch('galleries/{gallery}/publish', [StudioGalleryController::class, 'publish'])
+            ->name('galleries.publish');
+        Route::patch('galleries/{gallery}/extend', [StudioGalleryController::class, 'extend'])
+            ->name('galleries.extend');
+    });
+});
+
 
 require __DIR__ . '/auth.php';

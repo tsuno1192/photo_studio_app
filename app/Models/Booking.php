@@ -6,6 +6,8 @@ use App\Enums\BookingStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use App\Models\Gallery;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Booking extends Model
 {
@@ -53,5 +55,10 @@ class Booking extends Model
     public function shootingPlan(): BelongsTo
     {
         return $this->belongsTo(ShootingPlan::class);
+    }
+
+    public function gallery(): HasOne
+    {
+        return $this->hasOne(Gallery::class);
     }
 }
