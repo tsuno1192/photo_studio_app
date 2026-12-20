@@ -13,9 +13,9 @@
     <div class="py-8">
         <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
             @if (session('status'))
-                <div class="mb-4 rounded-md bg-green-50 p-4 text-sm text-green-800">
-                    {{ session('status') }}
-                </div>
+            <div class="mb-4 rounded-md bg-green-50 p-4 text-sm text-green-800">
+                {{ session('status') }}
+            </div>
             @endif
 
             <div class="bg-white shadow-sm sm:rounded-lg p-6 space-y-4 text-sm">
@@ -55,11 +55,48 @@
                 </dl>
 
                 @if ($booking->notes)
-                    <div class="pt-4 border-t border-gray-200">
-                        <dt class="text-gray-500">備考・要望</dt>
-                        <dd class="mt-1 text-gray-900 whitespace-pre-line">{{ $booking->notes }}</dd>
-                    </div>
+                <div class="pt-4 border-t border-gray-200">
+                    <dt class="text-gray-500">備考・要望</dt>
+                    <dd class="mt-1 text-gray-900 whitespace-pre-line">{{ $booking->notes }}</dd>
+                </div>
                 @endif
+
+                @if ($errors->has('status'))
+                <div class="pt-4 border-t border-gray-200">
+                    <p class="text-sm text-red-600">{{ $errors->first('status') }}</p>
+                </div>
+                @endif
+
+                <div class="pt-4 border-t border-gray-200 flex flex-wrap items-center gap-3">
+                    @can('confirm', $booking)
+                    @if ($booking->status === \App\Enums\BookingStatus::Pending)
+                    <form method="POST" action="{{ route('bookings.confirm', $booking) }}">
+                        @csrf
+                        <button
+                            type="submit"
+                            class="px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-md hover:bg-indigo-500">
+                            予約を確定する
+                        </button>
+                    </form>
+                    @endif
+                    @endcan
+
+                    @can('cancel', $booking)
+                    @if (in_array($booking->status, [\App\Enums\BookingStatus::Pending, \App\Enums\BookingStatus::Confirmed], true))
+                    <form
+                        method="POST"
+                        action="{{ route('bookings.cancel', $booking) }}"
+                        onsubmit="return confirm('この予約をキャンセルしますか？');">
+                        @csrf
+                        <button
+                            type="submit"
+                            class="px-4 py-2 bg-red-600 text-white text-sm font-medium rounded-md hover:bg-red-500">
+                            予約をキャンセルする
+                        </button>
+                    </form>
+                    @endif
+                    @endcan
+                </div>
             </div>
         </div>
     </div>

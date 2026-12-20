@@ -83,4 +83,30 @@ class BookingController extends Controller
             'booking' => $booking,
         ]);
     }
+
+    public function confirm(Booking $booking): RedirectResponse
+    {
+        Gate::authorize('confirm', $booking);
+
+        try {
+            $this->bookingService->confirm($booking);
+        } catch (ValidationException $e) {
+            return back()->withErrors($e->errors());
+        }
+
+        return back()->with('status', '予約を確定しました。');
+    }
+
+    public function cancel(Booking $booking): RedirectResponse
+    {
+        Gate::authorize('cancel', $booking);
+
+        try {
+            $this->bookingService->cancel($booking);
+        } catch (ValidationException $e) {
+            return back()->withErrors($e->errors());
+        }
+
+        return back()->with('status', '予約をキャンセルしました。');
+    }
 }

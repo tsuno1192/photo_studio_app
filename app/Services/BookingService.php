@@ -88,6 +88,51 @@ class BookingService
         });
     }
 
+    public function confirm(Booking $booking): Booking
+    {
+        return DB::transaction(function () use ($booking): Booking {
+            $locked = Booking::query()
+                ->whereKey($booking->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($locked->status !== BookingStatus::Pending) {
+                throw ValidationException::withMessages([
+                    'status' => ['確定できるのは審査待ち（pending）の予約のみです。'],
+                ]);
+            }
+
+            $locked->update([
+                'status' => BookingStatus::Confirmed,
+                'confirmed_at' => now(),
+            ]);
+
+            return $locked->refresh();
+        });
+    }
+
+    public function cancel(Booking $booking): Booking
+    {
+        return DB::transaction(function () use ($booking): Booking {
+            $locked = Booking::query()
+                ->whereKey($booking->id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if (! in_array($locked->status, [BookingStatus::Pending, BookingStatus::Confirmed], true)) {
+                throw ValidationException::withMessages([
+                    'status' => ['このステータスの予約はキャンセルできません。'],
+                ]);
+            }
+
+            $locked->update([
+                'status' => BookingStatus::Cancelled,
+                'cancelled_at' => now(),
+            ]);
+
+            return $locked->refresh();
+        });
+    }
     private function generateBookingNumber(): string
     {
         return 'BK-' . now()->format('Ymd') . '-' . Str::upper(Str::random(6));
