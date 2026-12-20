@@ -39,7 +39,7 @@ class ShootingPlanPolicy
     public function update(User $user, ShootingPlan $shootingPlan): bool
     {
         return $user->role === UserRole::Photographer
-            && $plan->photographer_id === $user->id;
+            && $shootingPlan->photographer_id === $user->id;
     }
 
     /**
