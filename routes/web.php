@@ -8,7 +8,10 @@ use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\GalleryPhotoController;
 use App\Http\Controllers\Studio\GalleryController as StudioGalleryController;
 use App\Http\Controllers\Studio\GalleryPhotoController as StudioGalleryPhotoController;
+use App\Http\Controllers\OrderController;
+use App\Http\Controllers\ProductController;
 use Illuminate\Support\Facades\Route;
+
 
 Route::get('/', function () {
     return view('welcome');
@@ -58,5 +61,14 @@ Route::middleware(['auth'])->group(function () {
     });
 });
 
+Route::middleware(['auth'])->group(function () {
+    Route::get('products', [ProductController::class, 'index'])->name('products.index');
+
+    Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
+    Route::get('orders/create', [OrderController::class, 'create'])->name('orders.create');
+    Route::post('orders', [OrderController::class, 'store'])->name('orders.store');
+    Route::get('orders/{order}', [OrderController::class, 'show'])->name('orders.show');
+    Route::patch('orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
+});
 
 require __DIR__ . '/auth.php';
