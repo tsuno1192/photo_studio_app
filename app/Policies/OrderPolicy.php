@@ -6,7 +6,6 @@ use App\Enums\OrderStatus;
 use App\Enums\UserRole;
 use App\Models\Order;
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class OrderPolicy
 {
@@ -45,6 +44,17 @@ class OrderPolicy
     public function create(User $user): bool
     {
         return $user->role === UserRole::Client;
+    }
+
+    public function manageStudio(User $user): bool
+    {
+        return in_array($user->role, [UserRole::Photographer, UserRole::Admin], true);
+    }
+
+    public function fulfill(User $user, Order $order): bool
+    {
+        return in_array($user->role, [UserRole::Photographer, UserRole::Admin], true)
+            && $order->status === OrderStatus::Paid;
     }
 
     /**

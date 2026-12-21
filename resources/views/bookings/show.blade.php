@@ -10,6 +10,14 @@
         </div>
     </x-slot>
 
+    @if (auth()->id() === $booking->client_id)
+    <a
+        href="{{ route('orders.create', ['booking_id' => $booking->id, 'gallery_id' => $booking->gallery?->id]) }}"
+        class="px-4 py-2 bg-indigo-600 text-white text-sm rounded-md hover:bg-indigo-500">
+        プリント・アルバムを追加注文
+    </a>
+    @endif
+
     <div class="py-8">
         <div class="max-w-3xl mx-auto sm:px-6 lg:px-8">
             @if (session('status'))

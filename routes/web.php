@@ -1,17 +1,16 @@
 <?php
 
-use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\BookingController;
-use App\Http\Controllers\ShootingPlanController;
-use App\Http\Controllers\Studio\ShootingPlanController as StudioShootingPlanController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\GalleryPhotoController;
-use App\Http\Controllers\Studio\GalleryController as StudioGalleryController;
-use App\Http\Controllers\Studio\GalleryPhotoController as StudioGalleryPhotoController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ShootingPlanController;
+use App\Http\Controllers\Studio\GalleryController as StudioGalleryController;
+use App\Http\Controllers\Studio\GalleryPhotoController as StudioGalleryPhotoController;
+use App\Http\Controllers\Studio\ShootingPlanController as StudioShootingPlanController;
 use Illuminate\Support\Facades\Route;
-
 
 Route::get('/', function () {
     return view('welcome');
@@ -71,4 +70,9 @@ Route::middleware(['auth'])->group(function () {
     Route::patch('orders/{order}/cancel', [OrderController::class, 'cancel'])->name('orders.cancel');
 });
 
-require __DIR__ . '/auth.php';
+Route::prefix('studio')->name('studio.')->group(function () {
+    Route::get('orders', [OrderController::class, 'studioIndex'])->name('orders.index');
+    Route::patch('orders/{order}/mark-paid', [OrderController::class, 'markPaid'])->name('orders.mark-paid');
+    Route::patch('orders/{order}/fulfill', [OrderController::class, 'fulfill'])->name('orders.fulfill');
+});
+require __DIR__.'/auth.php';

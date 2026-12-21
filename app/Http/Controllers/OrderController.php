@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Enums\OrderStatus;
+use App\Enums\UserRole;
 use App\Http\Requests\StoreOrderRequest;
 use App\Models\Booking;
 use App\Models\Gallery;
 use App\Models\Order;
+use App\Models\Product;
 use App\Services\OrderCreationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -41,7 +43,7 @@ class OrderController extends Controller
     {
         Gate::authorize('create', Order::class);
 
-        $products = \App\Models\Product::query()
+        $products = Product::query()
             ->where('is_active', true)
             ->orderBy('id')
             ->get();
@@ -110,5 +112,49 @@ class OrderController extends Controller
         ]);
 
         return back()->with('status', '注文をキャンセルしました。');
+    }
+
+    public function studioIndex(Request $request): View
+    {
+        Gate::authorize('manageStudio', Order::class);
+
+        $user = $request->user();
+
+        $orders = Order::query()
+            ->with(['client', 'items'])
+            ->when($user->role === UserRole::Photographer, function ($query) use ($user): void {
+                $query->where(function ($q) use ($user): void {
+                    $q->whereHas('booking', fn ($bq) => $bq->where('photographer_id', $user->id))
+                        ->orWhereHas('gallery', fn ($gq) => $gq->where('photographer_id', $user->id));
+                });
+            })
+            ->latest()
+            ->paginate(20);
+
+        return view('orders.studio-index', [
+            'orders' => $orders,
+        ]);
+    }
+
+    public function markPaid(Order $order): RedirectResponse
+    {
+        Gate::authorize('markPaid', $order);
+
+        $order->update([
+            'status' => OrderStatus::Paid,
+        ]);
+
+        return back()->with('status', '入金済みに更新しました。');
+    }
+
+    public function fulfill(Order $order): RedirectResponse
+    {
+        Gate::authorize('fulfill', $order);
+
+        $order->update([
+            'status' => OrderStatus::Fulfilled,
+        ]);
+
+        return back()->with('status', '発送・納品完了に更新しました。');
     }
 }
