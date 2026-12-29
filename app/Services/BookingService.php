@@ -21,7 +21,10 @@ class BookingService
         ShootingPlan $plan,
         string $startsAtInput,
         string $locationText,
-        ?string $notes = null
+        ?string $notes = null,
+        ?string $contactName = null,
+        ?string $contactPhone = null,
+        string $paymentMethod = 'onsite',
     ): Booking {
         if (! $plan->is_active) {
             throw ValidationException::withMessages([
@@ -36,6 +39,10 @@ class BookingService
         $checkStart = $startsAt->subMinutes($plan->buffer_minutes);
         $checkEnd = $endsAt->addMinutes($plan->buffer_minutes);
 
+        $resolvedContactName = filled($contactName) ? trim($contactName) : $client->name;
+        $resolvedContactPhone = filled($contactPhone) ? trim($contactPhone) : null;
+        $paymentStatus = $paymentMethod === 'card' ? 'pending' : 'unpaid';
+
         return DB::transaction(function () use (
             $client,
             $plan,
@@ -44,7 +51,11 @@ class BookingService
             $checkStart,
             $checkEnd,
             $locationText,
-            $notes
+            $notes,
+            $resolvedContactName,
+            $resolvedContactPhone,
+            $paymentMethod,
+            $paymentStatus
         ): Booking {
             // カメラマン行をロックして同時予約のレースコンディションを防ぐ
             User::query()
@@ -76,12 +87,16 @@ class BookingService
                 'booking_number' => $this->generateBookingNumber(),
                 'photographer_id' => $plan->photographer_id,
                 'client_id' => $client->id,
+                'contact_name' => $resolvedContactName,
+                'contact_phone' => $resolvedContactPhone,
                 'shooting_plan_id' => $plan->id,
                 'status' => BookingStatus::Pending,
                 'starts_at' => $startsAt,
                 'ends_at' => $endsAt,
                 'location_text' => $locationText,
                 'notes' => $notes,
+                'payment_method' => $paymentMethod,
+                'payment_status' => $paymentStatus,
                 'plan_price_yen_snapshot' => $plan->base_price_yen,
                 'tax_rate_snapshot' => $plan->tax_rate,
             ]);
@@ -133,8 +148,9 @@ class BookingService
             return $locked->refresh();
         });
     }
+
     private function generateBookingNumber(): string
     {
-        return 'BK-' . now()->format('Ymd') . '-' . Str::upper(Str::random(6));
+        return 'BK-'.now()->format('Ymd').'-'.Str::upper(Str::random(6));
     }
 }

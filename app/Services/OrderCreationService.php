@@ -8,6 +8,7 @@ use App\Models\Gallery;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
@@ -46,7 +47,7 @@ class OrderCreationService
         return DB::transaction(function () use ($client, $aggregatedQuantities, $booking, $gallery): Order {
             $productIds = array_keys($aggregatedQuantities);
 
-            /** @var \Illuminate\Database\Eloquent\Collection<int, Product> $products */
+            /** @var Collection<int, Product> $products */
             $products = Product::query()
                 ->whereIn('id', $productIds)
                 ->lockForUpdate()

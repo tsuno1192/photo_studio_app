@@ -6,7 +6,6 @@ use App\Enums\BookingStatus;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use App\Models\Gallery;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Booking extends Model
@@ -27,6 +26,11 @@ class Booking extends Model
         'tax_rate_snapshot',
         'confirmed_at',
         'cancelled_at',
+        'contact_name',
+        'contact_phone',
+        'payment_method',
+        'payment_status',
+
     ];
 
     protected function casts(): array

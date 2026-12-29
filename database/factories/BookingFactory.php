@@ -18,7 +18,7 @@ class BookingFactory extends Factory
     public function definition(): array
     {
         return [
-            'booking_number' => 'BK-' . now()->format('Ymd') . '-' . Str::upper(Str::random(6)),
+            'booking_number' => 'BK-'.now()->format('Ymd').'-'.Str::upper(Str::random(6)),
             'photographer_id' => User::factory()->state(['role' => UserRole::Photographer]),
             'client_id' => User::factory()->state(['role' => UserRole::Client]),
             'shooting_plan_id' => ShootingPlan::factory(),

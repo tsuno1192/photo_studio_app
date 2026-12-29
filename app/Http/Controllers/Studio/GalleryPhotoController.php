@@ -19,7 +19,7 @@ class GalleryPhotoController extends Controller
         /** @var UploadedFile $file */
         foreach ($request->file('photos', []) as $file) {
             $extension = $file->getClientOriginalExtension() ?: 'jpg';
-            $storedName = Str::uuid()->toString() . '.' . $extension;
+            $storedName = Str::uuid()->toString().'.'.$extension;
             $path = "galleries/{$gallery->id}/{$storedName}";
 
             $file->storeAs("galleries/{$gallery->id}", $storedName, $disk);

@@ -61,6 +61,9 @@ class BookingController extends Controller
                 startsAtInput: (string) $request->string('starts_at'),
                 locationText: (string) $request->string('location_text'),
                 notes: $request->filled('notes') ? (string) $request->string('notes') : null,
+                contactName: $request->filled('contact_name') ? (string) $request->string('contact_name') : null,
+                contactPhone: $request->filled('contact_phone') ? (string) $request->string('contact_phone') : null,
+                paymentMethod: (string) ($request->string('payment_method')->toString() ?: 'onsite'),
             );
         } catch (ValidationException $e) {
             return back()

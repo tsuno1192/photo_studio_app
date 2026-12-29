@@ -26,7 +26,7 @@ class UpdateShootingPlanRequest extends FormRequest
     public function rules(): array
     {
         return [
-           'title' => ['required', 'string', 'max:120'],
+            'title' => ['required', 'string', 'max:120'],
             'description' => ['nullable', 'string', 'max:3000'],
             'duration_minutes' => ['required', 'integer', 'min:15', 'max:1440'],
             'buffer_minutes' => ['required', 'integer', 'min:0', 'max:480'],

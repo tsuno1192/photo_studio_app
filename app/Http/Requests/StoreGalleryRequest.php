@@ -2,9 +2,10 @@
 
 namespace App\Http\Requests;
 
+use App\Models\Booking;
+use App\Models\Gallery;
 use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
-use App\Models\Booking;
 
 class StoreGalleryRequest extends FormRequest
 {
@@ -17,7 +18,7 @@ class StoreGalleryRequest extends FormRequest
         $booking = $this->route('booking');
 
         return $booking !== null
-            && $this->user()?->can('create', [\App\Models\Gallery::class, $booking]) === true;
+            && $this->user()?->can('create', [Gallery::class, $booking]) === true;
     }
 
     /**

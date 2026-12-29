@@ -28,7 +28,7 @@ class GalleryController extends Controller
             'booking_id' => $booking->id,
             'photographer_id' => $booking->photographer_id,
             'client_id' => $booking->client_id,
-            'title' => $validated['title'] ?? ($booking->plan_title_snapshot . ' 納品ギャラリー'),
+            'title' => $validated['title'] ?? ($booking->plan_title_snapshot.' 納品ギャラリー'),
             'status' => GalleryStatus::Draft,
             'expires_at' => $validated['expires_at'] ?? null,
         ]);

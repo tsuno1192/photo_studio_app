@@ -2,11 +2,10 @@
 
 namespace App\Policies;
 
-use App\Models\Gallery;
-use App\Models\User;
-use Illuminate\Auth\Access\Response;
 use App\Enums\UserRole;
 use App\Models\Booking;
+use App\Models\Gallery;
+use App\Models\User;
 
 class GalleryPolicy
 {
@@ -53,7 +52,7 @@ class GalleryPolicy
         return $user->role === UserRole::Photographer
             && $gallery->photographer_id === $user->id;
     }
-    
+
     /**
      * Determine whether the user can update the model.
      */

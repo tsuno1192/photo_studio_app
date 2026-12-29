@@ -2,10 +2,9 @@
 
 namespace App\Policies;
 
+use App\Enums\UserRole;
 use App\Models\ShootingPlan;
 use App\Models\User;
-use App\Enums\UserRole;
-use Illuminate\Auth\Access\Response;
 
 class ShootingPlanPolicy
 {
@@ -14,7 +13,7 @@ class ShootingPlanPolicy
      */
     public function viewAny(User $user): bool
     {
-       return $user->role === UserRole::Photographer;
+        return $user->role === UserRole::Photographer;
     }
 
     /**

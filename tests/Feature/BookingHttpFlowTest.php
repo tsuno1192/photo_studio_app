@@ -33,6 +33,9 @@ class BookingHttpFlowTest extends TestCase
             'starts_at' => $startsAt,
             'location_text' => '横浜みなとみらい',
             'notes' => '家族写真希望',
+            'contact_name' => '山田 太郎',
+            'contact_phone' => '090-1234-5678',
+            'payment_method' => 'onsite',
         ]);
 
         $booking = Booking::query()->firstOrFail();
@@ -64,18 +67,26 @@ class BookingHttpFlowTest extends TestCase
         $firstStart = $baseDate->copy()->setTime(10, 0)->format('Y-m-d H:i:s');
         $conflictStart = $baseDate->copy()->setTime(12, 15)->format('Y-m-d\TH:i');
 
+        // 1件目の予約を作成（10:00〜12:00、バッファ30分で12:30まで占有）
         $this->actingAs($clientA)->post(route('bookings.store'), [
             'shooting_plan_id' => $plan->id,
             'starts_at' => $firstStart,
-            'location_text' => '山下公園',
+            'location_text' => '元町中華街',
+            'contact_name' => '山田 太郎',
+            'contact_phone' => '090-1234-5678',
+            'payment_method' => 'onsite',
         ])->assertRedirect();
 
+        // 2件目（バッファ内の12:15開始）は重複エラーになること
         $this->actingAs($clientB)
             ->from(route('bookings.create'))
             ->post(route('bookings.store'), [
                 'shooting_plan_id' => $plan->id,
                 'starts_at' => $conflictStart,
                 'location_text' => '元町中華街',
+                'contact_name' => '佐藤 花子',
+                'contact_phone' => '090-8765-4321',
+                'payment_method' => 'onsite',
             ])
             ->assertRedirect(route('bookings.create'))
             ->assertSessionHasErrors('starts_at');

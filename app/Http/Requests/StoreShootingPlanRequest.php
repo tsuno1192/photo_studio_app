@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Contracts\Validation\ValidationRule;
 use App\Enums\UserRole;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class StoreShootingPlanRequest extends FormRequest
@@ -13,7 +13,7 @@ class StoreShootingPlanRequest extends FormRequest
      */
     public function authorize(): bool
     {
-       return $this->user()?->role === UserRole::Photographer;
+        return $this->user()?->role === UserRole::Photographer;
     }
 
     /**

@@ -2,8 +2,8 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Contracts\Validation\ValidationRule;
 use App\Models\Gallery;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\Foundation\Http\FormRequest;
 
 class ExtendGalleryRequest extends FormRequest
@@ -28,7 +28,7 @@ class ExtendGalleryRequest extends FormRequest
     public function rules(): array
     {
         return [
-          'expires_at' => ['required', 'date', 'after:now'],
+            'expires_at' => ['required', 'date', 'after:now'],
         ];
     }
 }
